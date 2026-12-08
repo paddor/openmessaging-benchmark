@@ -33,6 +33,7 @@ import io.openmessaging.benchmark.utils.RandomGenerator;
 import io.openmessaging.benchmark.utils.Timer;
 import io.openmessaging.benchmark.utils.UniformRateLimiter;
 import io.openmessaging.benchmark.utils.distributor.KeyDistributor;
+import io.openmessaging.benchmark.utils.payload.CorpusPayloadReader;
 import io.openmessaging.benchmark.worker.commands.ConsumerAssignment;
 import io.openmessaging.benchmark.worker.commands.CountersStats;
 import io.openmessaging.benchmark.worker.commands.CumulativeLatencies;
@@ -166,6 +167,20 @@ public class LocalWorker implements Worker, ConsumerCallback {
 
         updateMessageProducer(producerWorkAssignment.publishRate);
 
+        List<byte[]> corpus = null;
+        if (producerWorkAssignment.payloadCorpusFile != null) {
+            corpus =
+                    CorpusPayloadReader.load(
+                            producerWorkAssignment.payloadCorpusFile, producerWorkAssignment.payloadSize);
+            log.info(
+                    "Loaded {} corpus payloads of {} bytes from {}",
+                    corpus.size(),
+                    producerWorkAssignment.payloadSize,
+                    producerWorkAssignment.payloadCorpusFile);
+        }
+        List<byte[]> payloads = corpus != null ? corpus : producerWorkAssignment.payloadData;
+        int[] weights = corpus != null ? null : producerWorkAssignment.payloadWeights;
+
         Map<Integer, List<BenchmarkProducer>> processorAssignment = new TreeMap<>();
 
         int processorIdx = 0;
@@ -184,8 +199,8 @@ public class LocalWorker implements Worker, ConsumerCallback {
                                 submitProducersToExecutor(
                                         producers,
                                         KeyDistributor.build(producerWorkAssignment.keyDistributorType),
-                                        producerWorkAssignment.payloadData,
-                                        producerWorkAssignment.payloadWeights));
+                                        payloads,
+                                        weights));
     }
 
     @Override

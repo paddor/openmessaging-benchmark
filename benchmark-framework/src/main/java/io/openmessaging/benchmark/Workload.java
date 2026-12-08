@@ -52,6 +52,13 @@ public class Workload {
 
     public String payloadFile;
 
+    /**
+     * Real-data payloads: a corpus file (gzip when its name ends in .gz) that every producer worker
+     * reads at this path and cuts into consecutive messageSize-byte payloads. Takes precedence over
+     * randomized payloads and payloadFile.
+     */
+    public String payloadCorpusFile;
+
     public int subscriptionsPerTopic;
 
     public int producersPerTopic;

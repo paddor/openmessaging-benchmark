@@ -28,6 +28,11 @@ public class ProducerWorkAssignment {
      */
     public int[] payloadWeights;
 
+    /** Corpus file each worker cuts into payloadSize-byte payloads instead of payloadData. */
+    public String payloadCorpusFile;
+
+    public int payloadSize;
+
     public double publishRate;
 
     public KeyDistributorType keyDistributorType;
@@ -37,6 +42,8 @@ public class ProducerWorkAssignment {
         copy.keyDistributorType = this.keyDistributorType;
         copy.payloadData = this.payloadData;
         copy.payloadWeights = this.payloadWeights;
+        copy.payloadCorpusFile = this.payloadCorpusFile;
+        copy.payloadSize = this.payloadSize;
         copy.publishRate = publishRate;
         return copy;
     }

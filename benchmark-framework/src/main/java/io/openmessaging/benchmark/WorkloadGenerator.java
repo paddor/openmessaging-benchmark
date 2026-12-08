@@ -101,7 +101,13 @@ public class WorkloadGenerator implements AutoCloseable {
         producerWorkAssignment.publishRate = targetPublishRate;
         producerWorkAssignment.payloadData = new ArrayList<>();
 
-        if (workload.usesDistribution()) {
+        if (workload.payloadCorpusFile != null) {
+            // Each worker reads the corpus itself, so its bytes never cross the coordinator link.
+            log.info(
+                    "Corpus payloads of {} bytes from {}", workload.messageSize, workload.payloadCorpusFile);
+            producerWorkAssignment.payloadCorpusFile = workload.payloadCorpusFile;
+            producerWorkAssignment.payloadSize = workload.messageSize;
+        } else if (workload.usesDistribution()) {
             // Distribution mode: create one payload per bucket with weighted selection at runtime
             MessageSizeDistribution dist = new MessageSizeDistribution(workload.messageSizeDistribution);
             List<Integer> sizes = dist.getBucketMaxSizes();
