@@ -6,8 +6,8 @@ SDK (`io.github.paddor:ozzy-java`, platform classifier `linux-x86_64`).
 ## Requirements
 
 * Linux x86-64, JDK 22 or newer (the SDK uses FFM) and Maven 3.8+.
-* Broker `ozzy-broker` 0.14.1: `cargo install ozzy-broker --version 0.14.1 --locked`. The module
-  depends on SDK 0.14.1 from Maven Central; keep broker and SDK on the same release.
+* Broker `ozzy-broker` 0.15.0: `cargo install ozzy-broker --version 0.15.0 --locked`. The module
+  depends on SDK 0.15.0 from Maven Central; keep broker and SDK on the same release.
 
 ## Topics
 
