@@ -89,7 +89,9 @@ public class OzzyBenchmarkDriver implements BenchmarkDriver {
                                         2048))
                         .withBatching(
                                 new ClientConfig.Batching(
-                                        config.batchTargetBytes, config.inflightAppends))
+                                        config.batchTargetBytes,
+                                        config.inflightAppends,
+                                        config.pendingBytes))
                         .withOwnerThreads(config.ownerThreads);
         clients = new Client[Math.max(1, config.clients)];
         for (int i = 0; i < clients.length; i++) clients[i] = Client.connect(clientConfig);

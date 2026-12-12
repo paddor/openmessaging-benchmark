@@ -58,6 +58,9 @@ once its copy is.
 2. Copy `ozzy.yaml`, set each broker `id` from `shared.identity`, its endpoints, and the
    `topics`. `producers`, `consumers`, and `partitions` reserve client capacity per worker;
    `ownerThreads` spreads one client's partition writers over several SDK threads.
+   `pendingBytes` (6 MiB, like the Iggy driver's `producerMaxPendingBytes`) bounds each
+   producer's unconfirmed bytes across its partitions; it needs ozzy-java with
+   `Batching.pendingBytes`.
 3. Build from the repository root and run a workload. `bin/benchmark` exits 0 also for a failed
    run, so check that the `publishLatency*` and `endToEndLatency*` series are not zero.
 

@@ -51,6 +51,13 @@ public class OzzyConfig {
     public int inflightAppends = 5;
     public int batchRecords = 2048;
 
+    /**
+     * Unconfirmed bytes one producer may hold across its partitions; {@code send} waits beyond
+     * it. 6 MiB matches the Iggy driver files' {@code producerMaxPendingBytes}. 0 bounds each
+     * partition only.
+     */
+    public long pendingBytes = 6_291_456;
+
     /** How long a new group member waits for its first partitions. */
     public long assignmentWaitMillis = 15_000;
 
