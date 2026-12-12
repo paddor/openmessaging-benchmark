@@ -18,6 +18,10 @@ if [ -d "./lib" ]; then
 else
     CLASSPATH=benchmark-framework/target/classes:`cat benchmark-framework/target/classpath.txt`
 fi
+# Bench override: take the Ozzy Java SDK classes from OZZY_JAR.
+if [ -n "$OZZY_JAR" ]; then
+    CLASSPATH=$(echo "$CLASSPATH" | sed "s#[^:]*/ozzy-java-[^:]*\.jar#$OZZY_JAR#")
+fi
 
 if [ -z "$HEAP_OPTS" ]
 then
