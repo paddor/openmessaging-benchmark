@@ -18,7 +18,6 @@ import io.openmessaging.benchmark.driver.ConsumerCallback;
 import io.ozzy.GroupConsumer;
 import io.ozzy.OzzyException;
 import io.ozzy.Record;
-import java.nio.ByteBuffer;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
@@ -72,10 +71,10 @@ final class OzzyBenchmarkConsumer implements BenchmarkConsumer {
     }
 
     private void deliver(Record record) {
-        ByteBuffer body = record.body();
-        long published =
-                body.remaining() >= Long.BYTES ? body.getLong(0) : System.currentTimeMillis();
-        callback.messageReceived(body, published);
+        // The SDK generates each message ID as a UUIDv7 at send: its top 48 bits are the
+        // publish time in Unix milliseconds.
+        long published = record.messageId().getMostSignificantBits() >>> 16;
+        callback.messageReceived(record.body(), published);
         try {
             consumer.acknowledge(record);
         } catch (OzzyException moved) {

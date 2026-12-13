@@ -17,7 +17,6 @@ import io.openmessaging.benchmark.driver.BenchmarkProducer;
 import io.ozzy.PendingRecord;
 import io.ozzy.Producer;
 import io.ozzy.SendOptions;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -28,7 +27,6 @@ import java.util.concurrent.CompletableFuture;
  */
 final class OzzyBenchmarkProducer implements BenchmarkProducer {
     private final Producer producer;
-    private byte[] scratch = new byte[0];
 
     OzzyBenchmarkProducer(Producer producer) {
         this.producer = producer;
@@ -36,18 +34,14 @@ final class OzzyBenchmarkProducer implements BenchmarkProducer {
 
     @Override
     public synchronized CompletableFuture<Void> sendAsync(Optional<String> key, byte[] payload) {
-        // Stamp a copy: OMB shares payload arrays between producers. `send` copies the
-        // body before it returns, so the scratch array is free again afterwards.
-        if (scratch.length != payload.length) scratch = new byte[payload.length];
-        System.arraycopy(payload, 0, scratch, 0, payload.length);
-        if (scratch.length >= Long.BYTES)
-            ByteBuffer.wrap(scratch).putLong(0, System.currentTimeMillis());
         SendOptions options =
                 key.map(k -> SendOptions.key(k.getBytes(StandardCharsets.UTF_8)))
                         .orElse(SendOptions.AUTOMATIC);
         try {
             // Blocks only while client admission is full, like a full Kafka buffer.
-            PendingRecord pending = producer.send(scratch, options);
+            // The payload goes out unchanged. Its generated UUIDv7 message ID carries the
+            // publish time, so consumers need no stamp in the payload.
+            PendingRecord pending = producer.send(payload, options);
             return pending.confirmedAsync().thenApply(receipt -> null);
         } catch (RuntimeException error) {
             return CompletableFuture.failedFuture(error);
